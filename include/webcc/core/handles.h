@@ -51,6 +51,10 @@ namespace webcc {
     struct PdfRender_tag {};
     using PdfRender = typed_handle<PdfRender_tag>;
 
+    // Tag struct for Sound
+    struct Sound_tag {};
+    using Sound = typed_handle<Sound_tag>;
+
     // Tag struct for Timeout
     struct Timeout_tag {};
     using Timeout = typed_handle<Timeout_tag>;
