@@ -66,6 +66,8 @@ namespace webcc::canvas {
         OP_SET_IMAGE_SMOOTHING_ENABLED = 0x7f,
         OP_MEASURE_TEXT_WIDTH = 0x80,
         OP_GET_IMAGE_DATA = 0x81,
+        OP_SET_FILL_RADIAL_GRADIENT = 0x82,
+        OP_SET_FILL_LINEAR_GRADIENT = 0x83,
     };
 
     extern "C" int32_t webcc_canvas_create_canvas(const char* dom_id, uint32_t dom_id_len, double width, double height);
@@ -580,6 +582,32 @@ namespace webcc::canvas {
         ::webcc::flush();
         uint32_t len = webcc_canvas_get_image_data((int32_t)handle, x, y, w, h);
         return ::webcc::take_bytes_result(len);
+    }
+
+    extern "C" __attribute__((import_module("w"), import_name("130"))) void __webcc_m_130(void);
+    inline void set_fill_radial_gradient(webcc::CanvasContext2D handle, double x0, double y0, double r0, double x1, double y1, double r1, webcc::string_view stops){
+        [[maybe_unused]] static void (*const __webcc_keep)(void) __attribute__((used)) = &__webcc_m_130;
+        push_command((uint32_t)OP_SET_FILL_RADIAL_GRADIENT);
+        push_data<int32_t>((int32_t)handle);
+        push_data<double>(x0);
+        push_data<double>(y0);
+        push_data<double>(r0);
+        push_data<double>(x1);
+        push_data<double>(y1);
+        push_data<double>(r1);
+        webcc::CommandBuffer::push_string(stops.data(), stops.length());
+    }
+
+    extern "C" __attribute__((import_module("w"), import_name("131"))) void __webcc_m_131(void);
+    inline void set_fill_linear_gradient(webcc::CanvasContext2D handle, double x0, double y0, double x1, double y1, webcc::string_view stops){
+        [[maybe_unused]] static void (*const __webcc_keep)(void) __attribute__((used)) = &__webcc_m_131;
+        push_command((uint32_t)OP_SET_FILL_LINEAR_GRADIENT);
+        push_data<int32_t>((int32_t)handle);
+        push_data<double>(x0);
+        push_data<double>(y0);
+        push_data<double>(x1);
+        push_data<double>(y1);
+        webcc::CommandBuffer::push_string(stops.data(), stops.length());
     }
 
 } // namespace webcc::canvas

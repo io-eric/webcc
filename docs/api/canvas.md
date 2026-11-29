@@ -112,7 +112,11 @@ void set_line_cap(webcc::CanvasContext2D ctx, webcc::string_view cap);
 void set_line_join(webcc::CanvasContext2D ctx, webcc::string_view join);
 void set_shadow(webcc::CanvasContext2D ctx, float blur, float off_x, float off_y, webcc::string_view color);
 void set_miter_limit(webcc::CanvasContext2D ctx, float limit);
+void set_fill_radial_gradient(webcc::CanvasContext2D ctx, float x0, float y0, float r0, float x1, float y1, float r1, webcc::string_view stops);
+void set_fill_linear_gradient(webcc::CanvasContext2D ctx, float x0, float y0, float x1, float y1, webcc::string_view stops);
 ```
+
+A gradient's `stops` are `offset color` pairs separated by `;`, offsets from 0 to 1: `"0 #fff;0.6 rgba(80, 200, 255, 0.5);1 transparent"`.
 
 ### Text
 
