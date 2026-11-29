@@ -22,6 +22,7 @@ WebCC provides a direct, high-performance bridge between C++ and HTML5 APIs. It 
     - [WebGL](api/webgl.md)
     - [WebGPU](api/wgpu.md)
     - [Audio](api/audio.md)
+    - [Sound](api/sound.md)
     - [Input](api/input.md)
     - [System](api/system.md)
     - [Fetch](api/fetch.md)

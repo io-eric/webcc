@@ -290,6 +290,7 @@ It's growing over time, so the gap keeps shrinking. But for now: the smaller and
 - **`webcc/webgl.h`**: WebGL context.
 - **`webcc/wgpu.h`**: WebGPU context.
 - **`webcc/audio.h`**: Audio playback and control.
+- **`webcc/sound.h`**: Short sounds through Web Audio, decoded once and played without delay.
 - **`webcc/input.h`**: Mouse and keyboard input.
 - **`webcc/system.h`**: System utilities.
 - **`webcc/websocket.h`**: WebSocket communication.
