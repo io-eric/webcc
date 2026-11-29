@@ -576,3 +576,19 @@ compression|command|DECOMPRESS|decompress|bytes:data string:format="deflate" RET
 # a message from inline JavaScript (WEBCC_JS): its body calls push_event_js_MESSAGE(channel, text), at once or
 # later from a promise or a listener; the program reads it like any event. channel tells messages apart
 js|event|MESSAGE|int32:channel string:data
+
+# ------------------------------------------------------------------------------
+# SOUND
+# ------------------------------------------------------------------------------
+# Web Audio buffers for short sounds: decoded once, played from memory, can overlap.
+# Unlike audio, play doesn't stall. The context resumes on the first touch (mobile)
+sound|helper|__wcc_sound|js/sound.js
+sound|event|LOADED|handle(Sound):handle|last
+sound|event|ERROR|handle(Sound):handle|last
+sound|command|LOAD|load|string:src RET:handle(Sound)|{ const h = (window.webcc_next_id = (window.webcc_next_id || 0) + 1); const ctx = __wcc_sound(); sounds[h] = null; if (!ctx) { queueMicrotask(() => push_event_sound_ERROR(h)); return h; } fetch(src).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).then((buf) => { if (sounds[h] === undefined) return; sounds[h] = buf; push_event_sound_LOADED(h); }, () => push_event_sound_ERROR(h)); return h; }
+# volume 0..1, rate 1 = original pitch; does nothing until LOADED
+sound|command|PLAY|play|handle(Sound):handle float64:volume=1 float64:rate=1|{ const buf = sounds[handle]; const ctx = __wcc_sound(); if (!buf || !ctx) continue; if (ctx.state !== 'running') ctx.resume(); const src = ctx.createBufferSource(); src.buffer = buf; src.playbackRate.value = rate; const g = ctx.createGain(); g.gain.value = volume; src.connect(g); g.connect(ctx.__wcc_master); src.start(); }
+# all sounds, 0 = silent
+sound|command|SET_MASTER_VOLUME|set_master_volume|float64:volume|{ const ctx = __wcc_sound(); if (ctx) ctx.__wcc_master.gain.value = volume; }
+sound|command|IS_LOADED|is_loaded|handle(Sound):handle RET:uint8|{ return sounds[handle] ? 1 : 0; }
+sound|command|FREE|free|handle(Sound):handle|{ sounds[handle] = undefined; }
