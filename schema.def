@@ -273,9 +273,11 @@ input|command|EXIT_POINTER_LOCK|exit_pointer_lock||{ document.exitPointerLock();
 system|command|LOG|log|string:msg|{ console.log(msg); }
 system|command|WARN|warn|string:msg|{ console.warn(msg); }
 system|command|ERROR|error|string:msg|{ console.error(msg); }
-system|command|SET_MAIN_LOOP|set_main_loop|func_ptr:func|{ const fn = table.get(func); if(!fn){ console.error('set_main_loop: function not found in table', func); continue; } _updateFn = fn; _frameOnDemand = false; const loop = (t) => { _update(t); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
+system|command|SET_MAIN_LOOP|set_main_loop|func_ptr:func|{ const fn = table.get(func); if(!fn){ console.error('set_main_loop: function not found in table', func); continue; } _updateFn = fn; _frameOnDemand = false; const loop = (t) => { _frame(t); requestAnimationFrame(loop); }; requestAnimationFrame(loop); }
 system|command|SET_UPDATE|set_update|func_ptr:func|{ const fn = table.get(func); if(!fn){ console.error('set_update: function not found in table', func); continue; } _updateFn = fn; _frameOnDemand = true; }
 system|command|REQUEST_FRAME|request_frame||{ _requestFrame(); }
+# 1 when the running update is an animation frame, 0 when an input asked for it right away
+system|command|IS_FRAME|is_frame|RET:uint8|{ return _inFrame ? 1 : 0; }
 system|command|SET_TITLE|set_title|string:title|{ document.title = title; }
 system|command|SET_DESCRIPTION|set_description|string:text|{ let m = document.querySelector('meta[name="description"]'); if (!m) { m = document.createElement('meta'); m.name = 'description'; document.head.appendChild(m); } m.content = text; }
 system|command|SET_THEME_COLOR|set_theme_color|string:color|{ const metas = document.querySelectorAll('meta[name="theme-color"]'); if (metas.length) { for (const m of metas) m.content = color; } else { const m = document.createElement('meta'); m.name = 'theme-color'; m.content = color; document.head.appendChild(m); } }

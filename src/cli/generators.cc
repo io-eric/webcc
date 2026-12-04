@@ -1223,6 +1223,8 @@ namespace webcc
         w.write("let _frameOnDemand = false;");
         w.write("let _frameRaf = 0;");
         w.write("let _wakeTimer = 0;");
+        w.write("// true while the update comes from an animation frame, false for one an input asked for");
+        w.write("let _inFrame = false;");
         w.write("function _update(t) {");
         w.write("    if (!_updateFn || _inUpdate) return false;");
         w.write("    if (_frameRaf) { cancelAnimationFrame(_frameRaf); _frameRaf = 0; }");
@@ -1231,9 +1233,13 @@ namespace webcc
         w.write("    try { _updateFn(t); } finally { _inUpdate = false; }");
         w.write("    return true;");
         w.write("}");
+        w.write("function _frame(t) {");
+        w.write("    _inFrame = true;");
+        w.write("    try { return _update(t); } finally { _inFrame = false; }");
+        w.write("}");
         w.write("function _requestFrame() {");
         w.write("    if (_frameRaf || (_updateFn && !_frameOnDemand)) return;");
-        w.write("    _frameRaf = requestAnimationFrame((t) => { _frameRaf = 0; if (_frameOnDemand) _update(t); });");
+        w.write("    _frameRaf = requestAnimationFrame((t) => { _frameRaf = 0; if (_frameOnDemand) _frame(t); });");
         w.write("}");
         w.write("// rAF doesn't run in a hidden tab, events still have to");
         w.write("function _wake() {");

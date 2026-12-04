@@ -76,6 +76,8 @@ const run = async () => {
     let _frameOnDemand = false;
     let _frameRaf = 0;
     let _wakeTimer = 0;
+    // true while the update comes from an animation frame, false for one an input asked for
+    let _inFrame = false;
     function _update(t) {
         if (!_updateFn || _inUpdate) return false;
         if (_frameRaf) { cancelAnimationFrame(_frameRaf); _frameRaf = 0; }
@@ -84,9 +86,13 @@ const run = async () => {
         try { _updateFn(t); } finally { _inUpdate = false; }
         return true;
     }
+    function _frame(t) {
+        _inFrame = true;
+        try { return _update(t); } finally { _inFrame = false; }
+    }
     function _requestFrame() {
         if (_frameRaf || (_updateFn && !_frameOnDemand)) return;
-        _frameRaf = requestAnimationFrame((t) => { _frameRaf = 0; if (_frameOnDemand) _update(t); });
+        _frameRaf = requestAnimationFrame((t) => { _frameRaf = 0; if (_frameOnDemand) _frame(t); });
     }
     // rAF doesn't run in a hidden tab, events still have to
     function _wake() {

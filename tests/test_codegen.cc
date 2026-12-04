@@ -496,7 +496,7 @@ TEST(codegen_js_events_in_hidden_tab)
 
     CHECK(js.find("if (!document.hidden) return _requestFrame();") != std::string::npos);
     CHECK(js.find("_wakeTimer = setTimeout(") != std::string::npos);
-    CHECK(js.find("const loop = (t) => { _update(t);") != std::string::npos);
+    CHECK(js.find("const loop = (t) => { _frame(t);") != std::string::npos);
     size_t helper = js.find("function push_event_dom_POINTER(");
     CHECK(helper != std::string::npos);
     size_t helper_end = js.find("\n    }\n", helper);
