@@ -37,11 +37,20 @@ const run = async () => {
         w: new Proxy({}, { get: () => _wm })
     };
 
+    // a dropped download (a weak connection, or offline on a first visit) gets one more try once
+    // the browser is back online, or after 2 s when it thinks it still is; anything after the
+    // fetch itself (a bad response, a compile error) isn't retried
+    let response;
+    try {
+        response = await fetch(wasmUrl);
+    } catch (e) {
+        await new Promise(r => navigator.onLine === false ? addEventListener('online', r, { once: true }) : setTimeout(r, 2000));
+        response = await fetch(wasmUrl);
+    }
     let mod;
     if (supportsStreaming()) {
-        mod = await WebAssembly.instantiateStreaming(fetch(wasmUrl), imports);
+        mod = await WebAssembly.instantiateStreaming(response, imports);
     } else {
-        const response = await fetch(wasmUrl);
         const bytes = await response.arrayBuffer();
         mod = await WebAssembly.instantiate(bytes, imports);
     }

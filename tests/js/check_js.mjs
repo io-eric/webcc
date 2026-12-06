@@ -274,6 +274,59 @@ int main(){ return webcc::random_int(0, 1000000000); }`);
   rmSync(dir, { recursive: true, force: true });
 }
 
+// the loader run for real: a wasm download that fails once is tried again, after 2 s online or
+// at the 'online' event offline, and main runs; one that fails twice reaches the page as an error
+{
+  const dir = mkdtempSync(join(tmpdir(), "webcc-load-"));
+  try {
+    writeFileSync(join(dir, "l.cc"), `#include "webcc/system.h"
+int main(){ webcc::system::log("started"); webcc::flush(); }`);
+    execFileSync(webccBin, ["-o", join(dir, "out"), join(dir, "l.cc")], { cwd: repoRoot, stdio: "pipe" });
+    const js = readFileSync(join(dir, "out", "app.js"), "utf8");
+    const bytes = readFileSync(join(dir, "out", "app.wasm"));
+    const load = (online, failures) => new Promise((resolve) => {
+      const seen = { fetches: 0, waits: [], log: [], error: null, online: null };
+      const done = () => resolve(seen);
+      const page = {
+        console: { log: (m) => { seen.log.push(String(m)); done(); }, warn() {}, error() {} },
+        navigator: { userAgent: "node", onLine: online },
+        location: { href: "http://x/" },
+        document: { currentScript: null, addEventListener() {} },
+        URL, TextDecoder, TextEncoder, WebAssembly, Response,
+        fetch: async () => {
+          if (++seen.fetches <= failures) throw new TypeError("Load failed");
+          return new Response(bytes, { headers: { "Content-Type": "application/wasm" } });
+        },
+        // the retry's wait and the failure's rethrow both come through here
+        setTimeout: (f, ms) => { seen.waits.push(ms ?? 0); try { f(); } catch (e) { seen.error = e; done(); } },
+        addEventListener: (type, f) => { if (type === "online") seen.online = f; },
+      };
+      page.window = page;
+      vm.runInNewContext(js, page);
+      // offline: nothing more happens until the browser says it's back
+      if (!online) setImmediate(() => {
+        if (seen.fetches !== 1 || !seen.online) return done();
+        page.navigator.onLine = true;
+        seen.online();
+      });
+    });
+    const cases = [
+      ["online, first try fails", await load(true, 1), s => s.fetches === 2 && s.waits[0] === 2000 && s.log[0] === "started"],
+      ["offline, first try fails", await load(false, 1), s => s.fetches === 2 && !s.waits.includes(2000) && s.log[0] === "started"],
+      ["fails twice", await load(true, 2), s => s.fetches === 2 && !s.log.length && /Load failed/.test(String(s.error))],
+      ["first try works", await load(true, 0), s => s.fetches === 1 && s.log[0] === "started"],
+    ];
+    for (const [name, seen, ok] of cases) {
+      if (ok(seen)) console.log(`  PASS  loader: ${name}`);
+      else { console.error(`  FAIL  loader: ${name}: ${JSON.stringify({ ...seen, online: !!seen.online, error: String(seen.error) })}`); failures++; }
+    }
+  } catch (e) {
+    console.error(`  FAIL  loader: ${e.message}`);
+    failures++;
+  }
+  rmSync(dir, { recursive: true, force: true });
+}
+
 // js/store.js run for real: a page with no usable localStorage (null in a WebView with storage
 // off, a throw when site data is blocked) gets one in memory instead of a crash at the first read
 {
