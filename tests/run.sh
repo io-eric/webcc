@@ -37,6 +37,7 @@ echo "[tests] Compiling C++ test suite..."
     "$ROOT/tests/test_codegen.cc" \
     "$ROOT/tests/test_allocator.cc" \
     "$ROOT/tests/test_containers.cc" \
+    "$ROOT/tests/test_core_values.cc" \
     "$ROOT/tests/test_math.cc" \
     "$ROOT/tests/test_number.cc" \
     "$ROOT/tests/test_random.cc" \
