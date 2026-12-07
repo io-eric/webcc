@@ -23,6 +23,7 @@ Exit code is non-zero on any failure, so CI fails loudly. The suite runs in CI
 | [test_schema.cc](test_schema.cc) | `load_defs` parsing: opcode assignment, `handle(T)` extraction, `RET:` handling, inheritance, pipes inside JS actions, plus the `schema.wcc.bin` binary-cache round-trip. |
 | [test_codegen.cc](test_codegen.cc) | Golden snapshots of `emit_headers` and `generate_js_runtime` output, plus tree-shaking assertions (a canvas-only build embeds canvas code and not DOM/WebSocket/WebGPU). |
 | [test_random.cc](test_random.cc) | `core/random.h`: the first number drawn comes from the seed import and not the fixed start, and a seed given by hand repeats. |
+| [test_core_values.cc](test_core_values.cc) | String ownership and view equality, optional lifetime, unique pointer ownership, callable invocation, and formatting across stack and heap storage. |
 
 **JS validation** ([js/check_js.mjs](js/check_js.mjs)): generates `app.js` for
 several feature combinations using the real `webcc` binary and parses each with
